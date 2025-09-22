@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>🔎 Auditoria Power BI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+body {
+    margin:0;
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #333;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:60px 0;
+}
+.container {
+    background:white;
+    padding:40px;
+    border-radius:20px;
+    width:90%;
+    max-width:1000px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+h1 {
+    font-size:2em;
+    margin-bottom:20px;
+    color: #667eea;
+    display:flex;
+    align-items:center;
+}
+h1 i {
+    margin-right:10px;
+}
+.file-upload-container {
+    border: 2px dashed #667eea;
+    border-radius: 15px;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    margin: 20px 0;
+    position: relative;
+    transition: 0.3s;
+    background:white;
+}
+.file-upload-container.dragover {
+    background: rgba(102, 126, 234, 0.1);
+}
+.file-upload-container .upload-text {
+    font-size:1.2em;
+    color:#667eea;
+    font-weight:bold;
+}
+.file-upload-container input[type="file"] {
+    display: none;
+}
+.file-upload-container .upload-feedback {
+    display: block;
+    margin-top: 10px;
+    font-weight: bold;
+    color: green;
+}
+button {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+    font-size:1em;
+    transition:0.3s;
+    margin-top:10px;
+}
+button:hover {
+    opacity:0.9;
+}
+.table-container {
+    margin-top:30px;
+    overflow-x:auto;
+}
+.table {
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:30px;
+}
+.table th, .table td {
+    border:1px solid #ddd;
+    padding:8px;
+    text-align:left;
+}
+.table th {
+    background:#667eea;
+    color:white;
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1><i class="fas fa-file-alt"></i>Auditoria Power BI</h1>
+    <form id="uploadForm" method="POST" enctype="multipart/form-data">
+        <div class="file-upload-container" id="dropFile">
+            <span class="upload-text">📂 Arraste o arquivo .pbit aqui</span>
+            <span class="upload-feedback" id="fileFeedback"></span>
+            <input type="file" name="file" id="fileInput" accept=".pbit" required>
+        </div>
+        <button type="submit"><i class="fas fa-search"></i> Auditar Modelo</button>
+    </form>
+
+    {% if results %}
+    <div class="table-container">
+        <h2>📊 Resultados da Auditoria</h2>
+        {% for key, table_html in results.items() %}
+            <h3>{{ key.replace("_"," ").title() }}</h3>
+            {{ table_html | safe }}
+        {% endfor %}
+        <a href="/download"><button><i class="fas fa-download"></i> Baixar Excel</button></a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+const dropContainer = document.getElementById("dropFile");
+const fileInput = document.getElementById("fileInput");
+const feedback = document.getElementById("fileFeedback");
+
+// Clique abre seletor
+dropContainer.addEventListener("click", () => fileInput.click());
+
+// Drag & Drop
+dropContainer.addEventListener("dragover", e => {
+    e.preventDefault();
+    dropContainer.classList.add("dragover");
+});
+dropContainer.addEventListener("dragleave", e => {
+    dropContainer.classList.remove("dragover");
+});
+dropContainer.addEventListener("drop", e => {
+    e.preventDefault();
+    dropContainer.classList.remove("dragover");
+    if(e.dataTransfer.files.length > 0){
+        fileInput.files = e.dataTransfer.files;
+        feedback.textContent = "Arquivo carregado: " + fileInput.files[0].name;
+    }
+});
+
+// Atualização de feedback ao selecionar pelo input
+fileInput.addEventListener("change", () => {
+    if(fileInput.files.length > 0){
+        feedback.textContent = "Arquivo carregado: " + fileInput.files[0].name;
+    } else {
+        feedback.textContent = "";
+    }
+});
+</script>
+</body>
+</html>
